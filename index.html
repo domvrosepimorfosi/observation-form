@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Classroom Observation Form</title>
+<style>
+  :root{ --ink:#0f172a; --muted:#475569; --line:#d8e0ea; --card:#ffffff; --page:#f6f8fc; --accent:#2563eb; --soft:#eff4ff; }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--page); color:var(--ink); font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+  .wrap{max-width:1000px; margin:24px auto; padding:16px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 6px 24px rgba(2,6,23,.06); padding:24px 22px}
+
+  /* Header with logo */
+  .titlebar{display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:6px}
+  .titlebar img{width:44px; height:44px; object-fit:contain}
+  h1{margin:0; font-size:clamp(22px,2.2vw,30px); letter-spacing:.2px}
+  p.helper{margin:6px 0 16px; text-align:center; color:var(--muted); font-size:14px}
+
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px 0 6px}
+  label.top{font-weight:600; font-size:14px; color:var(--muted)}
+  input[type="text"],input[type="date"]{width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; font-size:15px}
+
+  /* Sections – legends aligned to frame border */
+  fieldset{border:1px solid var(--line); border-radius:14px; padding:18px 14px 10px; margin:18px 0; background:var(--soft); position:relative}
+  legend{padding:0 10px; margin-left:10px; font-weight:800; font-size:16px; background:#fff; border-radius:8px; line-height:1.2; transform:translateY(-8px)}
+
+  .item{background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; margin:10px 0}
+  .item .row{display:grid; grid-template-columns:230px 1fr; gap:12px; align-items:start}
+  .label{font-weight:700}
+  .choices{display:flex; flex-wrap:wrap; gap:12px 16px; font-size:14.5px}
+  .choices label{display:inline-flex; gap:8px; align-items:center}
+
+  .notes{margin-top:10px}
+  textarea{width:100%; min-height:56px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; resize:vertical; font-size:15px; background:#fff}
+  .notesprint{display:none; margin-top:8px; white-space:pre-wrap; font-size:14.5px; color:#111827}
+
+  /* Only-checked list for print */
+  .printline{display:none; margin-top:8px; font-size:14px; color:#1f2937; font-style:italic}
+  .printline:empty{display:none}
+
+  .buttons{display:flex; gap:10px; justify-content:center; margin-top:16px; position:sticky; bottom:8px; padding-top:6px}
+  button{appearance:none; border:1px solid var(--line); background:#fff; color:var(--ink); padding:10px 14px; border-radius:999px; font-weight:700; cursor:pointer; transition:all .15s ease; font-size:15px}
+  button.primary{background:var(--accent); color:white; border-color:transparent}
+  button:hover{transform:translateY(-1px)} button:active{transform:translateY(0)}
+
+  .footer-notes{margin-top:16px; font-size:14px; color:var(--muted); text-align:center}
+  footer.credit{margin-top:14px; text-align:center; font-size:14px}
+
+  /* PRINT: clean, continuous; only checked choices; only non-empty notes */
+  @media print{
+    @page{size:A4; margin:12mm}
+    body{background:#fff}
+    .wrap{margin:0; padding:0}
+    .card{box-shadow:none; border:none; padding:0}
+
+    /* remove frames/tints */
+    fieldset, .item, textarea{border:none !important; background:transparent !important; border-radius:0 !important}
+    legend{background:transparent; transform:none; margin-left:0; padding:0; font-weight:800}
+
+    /* hide UI chrome + non-print lines */
+    .buttons, .helper, .footer-notes, footer.credit{display:none !important}
+
+    /* choices -> only checked text line; no label like "Selected:" */
+    .choices{display:none !important}
+    .printline{display:block !important}
+
+    /* notes -> hide textarea + placeholder; show only if non-empty */
+    textarea{display:none !important}
+    textarea::placeholder{color:transparent !important}
+    .notes.empty{display:none !important}
+    .notes .notesprint{display:block !important}
+
+    /* continuous flow */
+    fieldset, .item{break-inside:auto !important; page-break-inside:auto !important; padding:0; margin:0 0 8px}
+    .item .row{grid-template-columns:220px 1fr}
+  }
+
+  /* Mobile */
+  @media (max-width:740px){
+    .grid-2{grid-template-columns:1fr}
+    .item .row{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <form id="observation-form" class="card" autocomplete="off">
+      <div class="titlebar">
+        <img src="pdhub-logo.png" alt="PDHub Logo" onerror="this.style.display='none'">
+        <h1>Classroom Observation Form</h1>
+      </div>
+      <p class="helper">Use “Print to PDF” to save/share. The form remains editable until printed.</p>
+
+      <div class="grid-2">
+        <div><label class="top" for="student">Student Name</label><input id="student" name="student" type="text"></div>
+        <div><label class="top" for="date">Date</label><input id="date" name="date" type="date"></div>
+        <div><label class="top" for="observer">Observer’s Name</label><input id="observer" name="observer" type="text"></div>
+        <div><label class="top" for="grade">Grade / Class/Subject(s)</label><input id="grade" name="grade" type="text"></div>
+      </div>
+
+      <!-- ========================= A) Engagement & Task Behavior ========================= -->
+      <fieldset>
+        <legend>A) Engagement & Task Behavior</legend>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Attention during Lessons</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="attention" value="Fully attentive"> Fully attentive</label>
+                <label><input type="checkbox" name="attention" value="Needs reminders"> Needs reminders</label>
+                <label><input type="checkbox" name="attention" value="Frequently distracted"> Frequently distracted</label>
+                <label><input type="checkbox" name="attention" value="Not attentive"> Not attentive</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-attention" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">On-task Behavior</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="ontask" value="Always on-task"> Always on-task</label>
+                <label><input type="checkbox" name="ontask" value="Occasionally off-task"> Occasionally off-task</label>
+                <label><input type="checkbox" name="ontask" value="Frequently off-task"> Frequently off-task</label>
+                <label><input type="checkbox" name="ontask" value="Rarely on-task"> Rarely on-task</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-ontask" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Focus on Tasks</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="focus" value="Stays focused"> Stays focused</label>
+                <label><input type="checkbox" name="focus" value="Needs gentle reminders"> Needs gentle reminders</label>
+                <label><input type="checkbox" name="focus" value="Easily distracted"> Easily distracted</label>
+                <label><input type="checkbox" name="focus" value="Frequently off-task"> Frequently off-task</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-focus" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Staying Seated</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="seated" value="Remains seated"> Remains seated</label>
+                <label><input type="checkbox" name="seated" value="Needs prompts"> Needs prompts</label>
+                <label><input type="checkbox" name="seated" value="Frequently leaves seat"> Frequently leaves seat</label>
+                <label><input type="checkbox" name="seated" value="Rarely seated"> Rarely seated</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-seated" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Use of Time</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="time" value="Manages time well"> Manages time well</label>
+                <label><input type="checkbox" name="time" value="Occasionally slow"> Occasionally slow</label>
+                <label><input type="checkbox" name="time" value="Needs time management support"> Needs time management support</label>
+                <label><input type="checkbox" name="time" value="Frequently off-task"> Frequently off-task</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-time" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Transitioning Between Tasks</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="transition" value="Transitions smoothly"> Transitions smoothly</label>
+                <label><input type="checkbox" name="transition" value="Needs help"> Needs help</label>
+                <label><input type="checkbox" name="transition" value="Struggles with transitions"> Struggles with transitions</label>
+                <label><input type="checkbox" name="transition" value="Refuses to transition"> Refuses to transition</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-transition" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Task Completion</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="completion" value="Always completes"> Always completes</label>
+                <label><input type="checkbox" name="completion" value="Needs assistance"> Needs assistance</label>
+                <label><input type="checkbox" name="completion" value="Rarely completes"> Rarely completes</label>
+                <label><input type="checkbox" name="completion" value="Avoids tasks"> Avoids tasks</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-completion" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Handling Distractions</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="distractions" value="Handles well"> Handles well</label>
+                <label><input type="checkbox" name="distractions" value="Sometimes distracted"> Sometimes distracted</label>
+                <label><input type="checkbox" name="distractions" value="Frequently distracted"> Frequently distracted</label>
+                <label><input type="checkbox" name="distractions" value="Unable to handle distractions"> Unable to handle distractions</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-distractions" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Response to Teacher</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="resp-teacher" value="Attentive to teacher"> Attentive to teacher</label>
+                <label><input type="checkbox" name="resp-teacher" value="Occasionally inattentive"> Occasionally inattentive</label>
+                <label><input type="checkbox" name="resp-teacher" value="Frequently inattentive"> Frequently inattentive</label>
+                <label><input type="checkbox" name="resp-teacher" value="Ignores teacher"> Ignores teacher</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-resp-teacher" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Response to Classmates</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="resp-classmates" value="Responds appropriately"> Responds appropriately</label>
+                <label><input type="checkbox" name="resp-classmates" value="Occasionally distracted by others"> Occasionally distracted by others</label>
+                <label><input type="checkbox" name="resp-classmates" value="Frequently distracted"> Frequently distracted</label>
+                <label><input type="checkbox" name="resp-classmates" value="Always distracted"> Always distracted</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-resp-classmates" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ========================= B) Self-Regulation & Emotional Skills ========================= -->
+      <fieldset>
+        <legend>B) Self-Regulation & Emotional Skills</legend>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Emotional Control</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="emotions" value="Controls emotions well"> Controls emotions well</label>
+                <label><input type="checkbox" name="emotions" value="Needs minimal help"> Needs minimal help</label>
+                <label><input type="checkbox" name="emotions" value="Frequently needs support"> Frequently needs support</label>
+                <label><input type="checkbox" name="emotions" value="Unable to regulate emotions"> Unable to regulate emotions</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-emotions" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Response to Stress</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="stress" value="Manages stress"> Manages stress</label>
+                <label><input type="checkbox" name="stress" value="Occasionally stressed"> Occasionally stressed</label>
+                <label><input type="checkbox" name="stress" value="Frequently stressed"> Frequently stressed</label>
+                <label><input type="checkbox" name="stress" value="Unable to manage stress"> Unable to manage stress</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-stress" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Handling Criticism</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="criticism" value="Accepts criticism well"> Accepts criticism well</label>
+                <label><input type="checkbox" name="criticism" value="Needs support"> Needs support</label>
+                <label><input type="checkbox" name="criticism" value="Struggles with criticism"> Struggles with criticism</label>
+                <label><input type="checkbox" name="criticism" value="Reacts negatively"> Reacts negatively</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-criticism" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Patience</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="patience" value="Demonstrates patience"> Demonstrates patience</label>
+                <label><input type="checkbox" name="patience" value="Sometimes impatient"> Sometimes impatient</label>
+                <label><input type="checkbox" name="patience" value="Frequently impatient"> Frequently impatient</label>
+                <label><input type="checkbox" name="patience" value="Rarely patient"> Rarely patient</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-patience" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Impulse Control</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="impulse" value="Controls impulses well"> Controls impulses well</label>
+                <label><input type="checkbox" name="impulse" value="Occasionally impulsive"> Occasionally impulsive</label>
+                <label><input type="checkbox" name="impulse" value="Frequently impulsive"> Frequently impulsive</label>
+                <label><input type="checkbox" name="impulse" value="Impulsively reacts"> Impulsively reacts</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-impulse" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Handling Frustration</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="frustration" value="Manages frustration"> Manages frustration</label>
+                <label><input type="checkbox" name="frustration" value="Occasionally frustrated"> Occasionally frustrated</label>
+                <label><input type="checkbox" name="frustration" value="Frequently frustrated"> Frequently frustrated</label>
+                <label><input type="checkbox" name="frustration" value="Reacts poorly to frustration"> Reacts poorly to frustration</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-frustration" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Respect for Rules</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="rules" value="Follows rules"> Follows rules</label>
+                <label><input type="checkbox" name="rules" value="Needs reminders"> Needs reminders</label>
+                <label><input type="checkbox" name="rules" value="Frequently breaks rules"> Frequently breaks rules</label>
+                <label><input type="checkbox" name="rules" value="Disregards rules"> Disregards rules</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-rules" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Physical Restlessness</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="restlessness" value="Calm and steady"> Calm and steady</label>
+                <label><input type="checkbox" name="restlessness" value="Fidgets"> Fidgets</label>
+                <label><input type="checkbox" name="restlessness" value="Frequently restless"> Frequently restless</label>
+                <label><input type="checkbox" name="restlessness" value="Very hyperactive"> Very hyperactive</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-restlessness" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ========================= C) Peer & Social Interaction ========================= -->
+      <fieldset>
+        <legend>C) Peer & Social Interaction</legend>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Interaction with Peers</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="peers" value="Frequently interacts"> Frequently interacts</label>
+                <label><input type="checkbox" name="peers" value="Occasionally interacts"> Occasionally interacts</label>
+                <label><input type="checkbox" name="peers" value="Needs help"> Needs help</label>
+                <label><input type="checkbox" name="peers" value="Avoids interactions"> Avoids interactions</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-peers" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Sharing Materials</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="sharing" value="Shares willingly"> Shares willingly</label>
+                <label><input type="checkbox" name="sharing" value="Needs encouragement"> Needs encouragement</label>
+                <label><input type="checkbox" name="sharing" value="Sometimes refuses"> Sometimes refuses</label>
+                <label><input type="checkbox" name="sharing" value="Often refuses to share"> Often refuses to share</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-sharing" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Group Work Participation</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="groupwork" value="Works well in groups"> Works well in groups</label>
+                <label><input type="checkbox" name="groupwork" value="Needs support"> Needs support</label>
+                <label><input type="checkbox" name="groupwork" value="Occasionally disruptive"> Occasionally disruptive</label>
+                <label><input type="checkbox" name="groupwork" value="Avoids group work"> Avoids group work</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-groupwork" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Turn-taking</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="turntaking" value="Waits patiently"> Waits patiently</label>
+                <label><input type="checkbox" name="turntaking" value="Needs reminders"> Needs reminders</label>
+                <label><input type="checkbox" name="turntaking" value="Often impatient"> Often impatient</label>
+                <label><input type="checkbox" name="turntaking" value="Disregards turn-taking"> Disregards turn-taking</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-turntaking" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Helping Others</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="helping" value="Offers help freely"> Offers help freely</label>
+                <label><input type="checkbox" name="helping" value="Needs encouragement"> Needs encouragement</label>
+                <label><input type="checkbox" name="helping" value="Rarely helps"> Rarely helps</label>
+                <label><input type="checkbox" name="helping" value="Avoids helping"> Avoids helping</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-helping" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Receiving Help</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="receiving" value="Accepts help gratefully"> Accepts help gratefully</label>
+                <label><input type="checkbox" name="receiving" value="Sometimes hesitant"> Sometimes hesitant</label>
+                <label><input type="checkbox" name="receiving" value="Refuses help occasionally"> Refuses help occasionally</label>
+                <label><input type="checkbox" name="receiving" value="Refuses help entirely"> Refuses help entirely</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-receiving" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Conflict Resolution</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="conflict" value="Resolves conflicts calmly"> Resolves conflicts calmly</label>
+                <label><input type="checkbox" name="conflict" value="Needs guidance"> Needs guidance</label>
+                <label><input type="checkbox" name="conflict" value="Frequently needs support"> Frequently needs support</label>
+                <label><input type="checkbox" name="conflict" value="Unable to resolve conflicts"> Unable to resolve conflicts</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-conflict" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Listening to Others</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="listening" value="Listens attentively"> Listens attentively</label>
+                <label><input type="checkbox" name="listening" value="Occasionally listens"> Occasionally listens</label>
+                <label><input type="checkbox" name="listening" value="Needs reminders to listen"> Needs reminders to listen</label>
+                <label><input type="checkbox" name="listening" value="Rarely listens"> Rarely listens</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-listening" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Respect for Others’ Space</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="space" value="Respects space"> Respects space</label>
+                <label><input type="checkbox" name="space" value="Occasionally invades space"> Occasionally invades space</label>
+                <label><input type="checkbox" name="space" value="Needs reminders"> Needs reminders</label>
+                <label><input type="checkbox" name="space" value="Frequently invades space"> Frequently invades space</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-space" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+
+        <div class="item">
+          <div class="row">
+            <div class="label">Encouraging Peers</div>
+            <div>
+              <div class="choices">
+                <label><input type="checkbox" name="encouraging" value="Encourages others"> Encourages others</label>
+                <label><input type="checkbox" name="encouraging" value="Sometimes encourages"> Sometimes encourages</label>
+                <label><input type="checkbox" name="encouraging" value="Rarely encourages"> Rarely encourages</label>
+                <label><input type="checkbox" name="encouraging" value="Never encourages"> Never encourages</label>
+              </div>
+              <div class="printline"></div>
+            </div>
+          </div>
+          <div class="notes">
+            <textarea name="notes-encouraging" placeholder="Notes"></textarea>
+            <div class="notesprint"></div>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ========================= Overall Notes ========================= -->
+      <fieldset>
+        <legend>Overall Notes / Next Steps</legend>
+        <div class="notes">
+          <textarea name="overall-notes" placeholder="Summary, actions, follow-up…"></textarea>
+          <div class="notesprint"></div>
+        </div>
+      </fieldset>
+
+      <div class="buttons">
+        <button type="button" class="primary" onclick="doPrint()">Print to PDF</button>
+        <button type="button" onclick="clearForm()">Clear Form</button>
+      </div>
+
+      <div class="footer-notes">Tip: choose “Save as PDF” in the print dialog.</div>
+    </form>
+
+    <footer class="credit">✨✍️ Created by Panagiotis Domvros, English and Drama Teacher, All Rights Reserved ✍️✨</footer>
+  </div>
+
+<script>
+  // Default today's date
+  (function(){
+    const el=document.getElementById('date');
+    if(el && !el.value){
+      const t=new Date();
+      el.value=new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    }
+  })();
+
+  // Build print lines for checked choices + non-empty notes
+  function buildPrintLines(){
+    // Checked choices line
+    document.querySelectorAll('.item').forEach(item=>{
+      const checked=[...item.querySelectorAll('.choices input:checked')];
+      const labels=checked.map(i=>i.parentNode.textContent.trim());
+      const line=item.querySelector('.printline');
+      if(line){ line.textContent = labels.join(', '); }
+    });
+
+    // Notes: show only if non-empty, otherwise hide container on print
+    document.querySelectorAll('.notes').forEach(n=>{
+      const ta=n.querySelector('textarea');
+      const v=(ta?.value||'').trim();
+      let p=n.querySelector('.notesprint');
+      if(!p){
+        p=document.createElement('div');
+        p.className='notesprint';
+        n.appendChild(p);
+      }
+      p.textContent=v;
+      if(v){ n.classList.remove('empty'); }
+      else { n.classList.add('empty'); }
+    });
+  }
+
+  // Hook print events (button + Ctrl/Cmd+P)
+  function doPrint(){ buildPrintLines(); requestAnimationFrame(()=>window.print()); }
+  window.onbeforeprint = buildPrintLines;
+
+  function clearForm(){
+    if(confirm('Clear all fields and choices?')){
+      document.getElementById('observation-form').reset();
+      document.querySelectorAll('.printline').forEach(s=>s.textContent='');
+      document.querySelectorAll('.notes').forEach(n=>{ n.classList.add('empty'); const p=n.querySelector('.notesprint'); if(p) p.textContent=''; });
+    }
+  }
+</script>
+</body>
+</html>
